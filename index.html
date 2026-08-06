@@ -219,6 +219,8 @@
   .form-note{font-size:12px; color:var(--ink-faint); margin-top:14px;}
   .form-success{display:none; background:#eef7ef; border:1px solid #cfe8d1; color:#256029; padding:14px 16px; border-radius:10px; font-size:13.5px; margin-bottom:16px; font-weight:600;}
   .form-success.show{display:block;}
+  .form-error{display:none; background:#fbeceb; border:1px solid #f0c4c0; color:#a3342b; padding:14px 16px; border-radius:10px; font-size:13.5px; margin-bottom:16px; font-weight:600;}
+  .form-error.show{display:block;}
 
   footer{border-top:1px solid var(--line); padding:56px 0 30px;}
   .footer-grid{display:grid; grid-template-columns:1.4fr 1fr 1fr 1fr; gap:40px; margin-bottom:40px;}
@@ -440,22 +442,27 @@
         </div>
       </div>
 
-      <form class="quote-form" id="quoteForm">
-        <div class="form-success" id="formSuccess">Thanks — your request has been noted. We'll be in touch within one business day.</div>
+      <form class="quote-form" id="quoteForm" action="https://formsubmit.co/admin@sachbuilders.com" method="POST">
+        <div class="form-success" id="formSuccess">Thanks — your request has been sent. We'll be in touch within one business day.</div>
+        <div class="form-error" id="formError">Something went wrong sending your request. Please try again, or email us directly.</div>
+        <input type="hidden" name="_subject" value="New quote request — Sach Building Supply website">
+        <input type="hidden" name="_template" value="table">
+        <input type="hidden" name="_captcha" value="false">
+        <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
         <div class="form-row">
-          <div class="field"><label for="fName">Full name</label><input id="fName" type="text" required placeholder="Jane Smith"></div>
-          <div class="field"><label for="fEmail">Email</label><input id="fEmail" type="email" required placeholder="jane@email.com"></div>
+          <div class="field"><label for="fName">Full name</label><input id="fName" name="name" type="text" required placeholder="Jane Smith"></div>
+          <div class="field"><label for="fEmail">Email</label><input id="fEmail" name="email" type="email" required placeholder="jane@email.com"></div>
         </div>
         <div class="form-row">
-          <div class="field"><label for="fPhone">Phone</label><input id="fPhone" type="tel" placeholder="(555) 000-0000"></div>
-          <div class="field"><label for="fModel">Window model (optional)</label><select id="fModel"><option value="">Not sure yet</option></select></div>
+          <div class="field"><label for="fPhone">Phone</label><input id="fPhone" name="phone" type="tel" placeholder="(555) 000-0000"></div>
+          <div class="field"><label for="fModel">Window model (optional)</label><select id="fModel" name="window_model"><option value="">Not sure yet</option></select></div>
         </div>
         <div class="field full" style="margin-bottom:16px;">
           <label for="fMessage">Tell us about your project</label>
-          <textarea id="fMessage" placeholder="Opening sizes, quantities, timeline…"></textarea>
+          <textarea id="fMessage" name="message" placeholder="Opening sizes, quantities, timeline…"></textarea>
         </div>
-        <button type="submit" class="btn btn-primary" style="width:100%;">Send Request</button>
-        <p class="form-note">This form is a front-end preview — connect it to your email or CRM to start receiving submissions.</p>
+        <button type="submit" class="btn btn-primary" id="quoteSubmitBtn" style="width:100%;">Send Request</button>
+        <p class="form-note">Submissions are emailed directly to our team via FormSubmit.</p>
       </form>
     </div>
   </section>
@@ -660,9 +667,37 @@ document.getElementById('menuToggle').addEventListener('click', () => {
 
 document.getElementById('quoteForm').addEventListener('submit', (e) => {
   e.preventDefault();
-  document.getElementById('formSuccess').classList.add('show');
-  e.target.reset();
-  setTimeout(() => document.getElementById('formSuccess').classList.remove('show'), 6000);
+  const form = e.target;
+  const btn = document.getElementById('quoteSubmitBtn');
+  const successEl = document.getElementById('formSuccess');
+  const errorEl = document.getElementById('formError');
+  successEl.classList.remove('show');
+  errorEl.classList.remove('show');
+  btn.disabled = true;
+  const originalLabel = btn.textContent;
+  btn.textContent = 'Sending…';
+
+  fetch('https://formsubmit.co/ajax/admin@sachbuilders.com', {
+    method: 'POST',
+    headers: { 'Accept': 'application/json' },
+    body: new FormData(form)
+  })
+    .then((res) => {
+      if (!res.ok) throw new Error('Request failed');
+      return res.json();
+    })
+    .then(() => {
+      successEl.classList.add('show');
+      form.reset();
+      setTimeout(() => successEl.classList.remove('show'), 8000);
+    })
+    .catch(() => {
+      errorEl.classList.add('show');
+    })
+    .finally(() => {
+      btn.disabled = false;
+      btn.textContent = originalLabel;
+    });
 });
 
 render();
