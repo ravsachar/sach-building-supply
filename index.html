@@ -442,13 +442,12 @@
         </div>
       </div>
 
-      <form class="quote-form" id="quoteForm" action="https://formsubmit.co/admin@sachbuilders.com" method="POST">
+      <form class="quote-form" id="quoteForm" action="https://api.web3forms.com/submit" method="POST">
         <div class="form-success" id="formSuccess">Thanks — your request has been sent. We'll be in touch within one business day.</div>
         <div class="form-error" id="formError">Something went wrong sending your request. Please try again, or email us directly.</div>
-        <input type="hidden" name="_subject" value="New quote request — Sach Building Supply website">
-        <input type="hidden" name="_template" value="table">
-        <input type="hidden" name="_captcha" value="false">
-        <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+        <input type="hidden" name="access_key" value="2da71e3d-f963-4a72-b779-483b6562d998">
+        <input type="hidden" name="subject" value="New quote request — Sach Building Supply website">
+        <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off">
         <div class="form-row">
           <div class="field"><label for="fName">Full name</label><input id="fName" name="name" type="text" required placeholder="Jane Smith"></div>
           <div class="field"><label for="fEmail">Email</label><input id="fEmail" name="email" type="email" required placeholder="jane@email.com"></div>
@@ -462,7 +461,7 @@
           <textarea id="fMessage" name="message" placeholder="Opening sizes, quantities, timeline…"></textarea>
         </div>
         <button type="submit" class="btn btn-primary" id="quoteSubmitBtn" style="width:100%;">Send Request</button>
-        <p class="form-note">Submissions are emailed directly to our team via FormSubmit.</p>
+        <p class="form-note">Submissions are emailed directly to our team via Web3Forms.</p>
       </form>
     </div>
   </section>
@@ -677,16 +676,14 @@ document.getElementById('quoteForm').addEventListener('submit', (e) => {
   const originalLabel = btn.textContent;
   btn.textContent = 'Sending…';
 
-  fetch('https://formsubmit.co/ajax/admin@sachbuilders.com', {
+  fetch('https://api.web3forms.com/submit', {
     method: 'POST',
     headers: { 'Accept': 'application/json' },
     body: new FormData(form)
   })
-    .then((res) => {
-      if (!res.ok) throw new Error('Request failed');
-      return res.json();
-    })
-    .then(() => {
+    .then((res) => res.json())
+    .then((data) => {
+      if (!data.success) throw new Error(data.message || 'Request failed');
       successEl.classList.add('show');
       form.reset();
       setTimeout(() => successEl.classList.remove('show'), 8000);
